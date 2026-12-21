@@ -36,6 +36,24 @@ html, body {
   margin-bottom: 16px;
 }
 
+.hub-link {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hub-link:hover, .hub-link:focus-visible {
+  color: var(--cardinal);
+  border-color: var(--cardinal);
+}
+
 .eyebrow {
   margin: 0 0 4px;
   color: var(--cardinal);

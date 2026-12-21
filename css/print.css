@@ -158,7 +158,7 @@
     padding: 0;
   }
 
-  .app-shell, dialog, .preview-stage { display: none !important; }
+  .app-shell, dialog, .preview-stage, .no-print, .hub-link { display: none !important; }
 
   .print-root {
     display: block !important;
