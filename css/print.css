@@ -3,7 +3,7 @@
   min-height: 11in;
   background: #fff;
   color: #000;
-  padding: 0.45in 0.55in;
+  padding: 0.35in 0.4in;
   font-family: "Times New Roman", Times, serif;
   font-size: 10.5pt;
   line-height: 1.25;
@@ -18,12 +18,12 @@
 
 .sheet-subtitle {
   text-align: center;
-  margin: 2px 0 8px;
+  margin: 1px 0 4px;
   font-size: 10.5pt;
 }
 
 .section-title {
-  margin: 8px 0 4px;
+  margin: 4px 0 2px;
   font-size: 13pt;
 }
 
@@ -40,6 +40,11 @@
   vertical-align: top;
 }
 
+.info-table tr, .cadet-grid tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 .info-table th {
   background: #d9d9d9;
   text-align: center;
@@ -48,26 +53,35 @@
 
 .info-table th:first-child, .info-table td.what { width: 34%; text-align: left; }
 .info-table td { font-size: 8.4pt; }
-.info-table.compact td { font-size: 8.6pt; }
+.info-table.compact td { font-size: 8pt; line-height: 1.15; }
+.info-table.compact th, .info-table.compact td { padding: 2px 4px; }
 .info-table.dense th, .info-table.dense td {
-  padding: 1px 3px;
-  line-height: 1.15;
+  padding: 2.5px 5px;
+  line-height: 1.12;
 }
-.info-table.dense td { font-size: 8.2pt; }
-.info-table.dense .obj-desc { margin-top: 1px; }
+.info-table.dense td { font-size: 8pt; }
+.info-table.denser th, .info-table.denser td {
+  padding: 1.5px 4px;
+  line-height: 1.08;
+}
+.info-table.denser td { font-size: 7.4pt; }
+.split-page .sheet-title { font-size: 15pt; }
+.split-page .sheet-subtitle { margin: 0 0 2px; }
+.split-page .section-title { margin: 2px 0 1px; font-size: 12pt; }
+.info-table.dense .obj-desc, .info-table.denser .obj-desc { margin-top: 0; }
 .obj-id { font-weight: 700; }
 .obj-desc { font-style: italic; margin-top: 2px; }
 
 .proficiency-bar, .legend {
   font-size: 8.5pt;
-  margin: 6px 0 8px;
+  margin: 4px 0 6px;
 }
 
 .proficiency-bar {
   text-align: center;
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   font-size: 8.5pt;
-  line-height: 1.2;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -76,12 +90,22 @@
   letter-spacing: -0.01em;
 }
 
-.cadet-grid { margin-top: 8px; table-layout: auto; }
+.compact-page .sheet-title { font-size: 15.5pt; }
+.compact-page .sheet-subtitle { margin: 0 0 3px; }
+.compact-page .legend { margin: 3px 0 0; }
+
+.cadet-grid { margin-top: 6px; table-layout: auto; }
 .cadet-grid th, .cadet-grid td {
   text-align: center;
   font-size: 8pt;
   padding: 2px 3px;
   overflow-wrap: break-word;
+}
+
+.compact-page .cadet-grid { margin-top: 4px; }
+.compact-page .cadet-grid th, .compact-page .cadet-grid td {
+  padding: 1px 3px;
+  line-height: 1.15;
 }
 
 .cadet-grid .name, .cadet-grid td.name { text-align: left; white-space: nowrap; }
@@ -106,7 +130,7 @@
 @media print {
   @page {
     size: letter portrait;
-    margin: 0.45in 0.55in;
+    margin: 0.35in 0.4in;
   }
 
   html, body {

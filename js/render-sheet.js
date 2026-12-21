@@ -42,8 +42,10 @@
   }
 
   function infoTableHtml(model, compact) {
-    const dense = (model.infoRows || []).length >= 7;
-    const classes = ["info-table", compact ? "compact" : "", dense ? "dense" : ""].filter(Boolean).join(" ");
+    const rowCount = (model.infoRows || []).length;
+    const dense = rowCount >= 7;
+    const denser = rowCount >= 10;
+    const classes = ["info-table", compact ? "compact" : "", dense ? "dense" : "", denser ? "denser" : ""].filter(Boolean).join(" ");
     return `<table class="${classes}">
       <thead>
         <tr>

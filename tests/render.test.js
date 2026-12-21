@@ -126,7 +126,7 @@ describe("objective info-table rendering", () => {
     });
     assert.equal(model.objectives.length, 11);
     const html = renderSheetHtml(model);
-    assert.match(html, /class="info-table dense"/);
+    assert.match(html, /class="info-table dense denser"/);
     assert.equal((html.match(/class="print-page split-page"/g) || []).length, 2);
     assert.doesNotMatch(html, /Objective Proficiency Code Key/);
     assert.equal((html.match(/<tr>/g) || []).filter((row) => row).length > 0, true);
