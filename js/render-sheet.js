@@ -1,0 +1,188 @@
+(function (root, factory) {
+  const proficiency = typeof module === "object" && module.exports
+    ? require("./proficiency.js")
+    : root.OT;
+  const api = factory(proficiency);
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  root.OT = Object.assign(root.OT || {}, api);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (P) {
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function subtitleHtml(model) {
+    if (!model.subtitleParts.length) return "";
+    return `<div class="sheet-subtitle">${esc(model.subtitleParts.join("  |  "))}</div>`;
+  }
+
+  function whatCell(row) {
+    return `<div class="obj-id">${esc(row.what.idLabel)} (${esc(row.what.title)})</div>
+      <div class="obj-desc">${esc(row.what.description)}</div>`;
+  }
+
+  function infoRowHtml(row) {
+    if (row.kind === "knowledge" || row.kind === "rollup") {
+      return `<tr>
+        <td class="what">${whatCell(row)}</td>
+        <td class="merged" colspan="3">${esc(row.merged)}</td>
+      </tr>`;
+    }
+    return `<tr>
+      <td class="what">${whatCell(row)}</td>
+      <td>${esc(row.p1)}</td>
+      <td>${esc(row.p2)}</td>
+      <td>${esc(row.p3)}</td>
+    </tr>`;
+  }
+
+  function infoTableHtml(model, compact) {
+    const makeup = model.makeupInfoRows.length
+      ? `<tr class="makeup-divider"><td colspan="4">Make Up Objectives</td></tr>`
+        + model.makeupInfoRows.map(infoRowHtml).join("")
+      : "";
+    return `<table class="info-table ${compact ? "compact" : ""}">
+      <thead>
+        <tr>
+          <th>Objective (what it is)</th>
+          <th>P1</th>
+          <th>P2</th>
+          <th>P3</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${model.infoRows.map(infoRowHtml).join("")}
+        ${makeup}
+      </tbody>
+    </table>`;
+  }
+
+  function keyLineHtml() {
+    return `<p class="key-line"><strong>Key:</strong> P1 = can do most parts, needs help on hardest parts (partially proficient). P2 = can do all parts, needs only a spot check (competent). P3 = does it quickly and accurately, can teach others (highly proficient).</p>`;
+  }
+
+  function codeKeyHtml() {
+    return `<h2 class="section-title">Objective Proficiency Code Key</h2>
+      <table class="code-key">
+        <tbody>
+          <tr><th>Ka</th><td>Recall basic facts from memory (Bloom's Remember).</td></tr>
+          <tr><th>Kb</th><td>Summarize basic facts from memory and draw conclusions about the subject (Bloom's Understand).</td></tr>
+          <tr><th>P1</th><td>Can do most parts of the task. Needs help only on the hardest parts (Partially Proficient: do/participate).</td></tr>
+          <tr><th>P2</th><td>Can do all parts of the task. Needs only a spot check of completed work (Competent: command, direct).</td></tr>
+          <tr><th>P3</th><td>Can do the complete task quickly and accurately. Can tell or show others how (Highly Proficient: coach/mentor, supervise, instruct).</td></tr>
+        </tbody>
+      </table>
+      <p class="key-note">Ka/Kb = knowledge levels; P1–P3 = performance levels. Achieving a performance level assumes the knowledge has been achieved.</p>`;
+  }
+
+  function cellClass(cell) {
+    if (cell.status === "met" || cell.status === "na" || cell.status === "example") return "box gray";
+    return "box open";
+  }
+
+  function gridHtml(grid, title, headerTone) {
+    if (!grid || !grid.objectives.length) return "";
+    const titleRow = grid.objectives.map((objective) => `<th>${esc(objective.shortDescription || objective.id)}</th>`).join("");
+    const idRow = grid.objectives.map((objective) => `<th>${esc(P.displayId(objective))}</th>`).join("");
+    const exampleRows = grid.examples.map((row) => `<tr class="example-row">
+      <td>${esc(row.className)}</td>
+      <td class="name">${esc(row.name)}</td>
+      ${row.cells.map((cell) => `<td class="${cellClass(cell)}">${esc(cell.text)}</td>`).join("")}
+    </tr>`).join("");
+    const cadetRows = grid.rows.map((row) => `<tr class="${row.unmatched ? "unmatched-row" : ""}">
+      <td>${esc(row.className)}</td>
+      <td class="name">${esc(row.name)}${row.unmatched ? " †" : ""}</td>
+      ${row.cells.map((cell) => `<td class="${cellClass(cell)}">${esc(cell.text)}</td>`).join("")}
+    </tr>`).join("");
+
+    return `<table class="cadet-grid ${headerTone || ""}">
+      <thead>
+        <tr>
+          <th class="meta" colspan="2">${esc(title)}</th>
+          ${titleRow}
+        </tr>
+        <tr>
+          <th>AS-Lev.</th>
+          <th>Name</th>
+          ${idRow}
+        </tr>
+      </thead>
+      <tbody>
+        ${exampleRows}
+        ${cadetRows}
+      </tbody>
+    </table>`;
+  }
+
+  function legendHtml(model) {
+    const bits = [
+      "Gray = already achieved.",
+      "Blank = still needs to be completed/marked.",
+      "-- = not applicable.",
+    ];
+    if (model.showExamples) bits.push("Example rows show the target level by AS level.");
+    if (model.unmatchedFootnote) bits.push("† Name was not found on the loaded tracker and is shown as a blank flagged row.");
+    const notes = String(model.notes || "").trim();
+    const legendCore = bits.join(" ");
+    if (notes && notes !== legendCore && !legendCore.includes(notes)) bits.push(notes);
+    return `<p class="legend">${esc(bits.join(" "))}</p>`;
+  }
+
+  function compactPage(model) {
+    return `<section class="print-page compact-page">
+      <h1 class="sheet-title">${esc(model.title)}</h1>
+      ${subtitleHtml(model)}
+      ${infoTableHtml(model, true)}
+      ${keyLineHtml()}
+      ${gridHtml(model.mainGrid, "Objective", "tone-gray")}
+      ${model.makeupGrid ? gridHtml(model.makeupGrid, "Make Up Objectives", "tone-gray") : ""}
+      ${legendHtml(model)}
+    </section>`;
+  }
+
+  function splitPages(model) {
+    const page1 = `<section class="print-page split-page">
+      <h1 class="sheet-title">${esc(model.title)}: Objective Info</h1>
+      ${subtitleHtml(model)}
+      ${codeKeyHtml()}
+      <h2 class="section-title">Objective Notes</h2>
+      ${infoTableHtml(model, false)}
+    </section>`;
+    const page2 = `<section class="print-page split-page">
+      <h1 class="sheet-title">${esc(model.title.replace(/: Objective Info$/, ""))}</h1>
+      <div class="sheet-subtitle">${esc((model.subtitleParts.join("  |  ") || "Objective Tracker") + "  |  Main objectives first, then make-up cadets")}</div>
+      ${gridHtml(model.mainGrid, model.title.replace(/ Objective Tracker$/, "") + ": Objectives", "tone-blue")}
+      ${model.makeupGrid ? gridHtml(model.makeupGrid, "Make-Up Cadets", "tone-blue") : ""}
+      ${legendHtml(model)}
+    </section>`;
+    return page1 + page2;
+  }
+
+  function renderSheetHtml(model) {
+    if (!model.mainObjectives.length && !model.makeupObjectives.length) {
+      return `<section class="print-page empty-page"><p>Select at least one objective to preview this sheet.</p></section>`;
+    }
+    if (!model.cadets.length) {
+      return `<section class="print-page empty-page"><p>Add at least one cadet to preview this sheet.</p></section>`;
+    }
+    return model.layout === "compact" ? compactPage(model) : splitPages(model);
+  }
+
+  function renderSheetsHtml(models) {
+    return models.map(renderSheetHtml).join("");
+  }
+
+  return {
+    esc,
+    infoRowHtml,
+    infoTableHtml,
+    renderSheetHtml,
+    renderSheetsHtml,
+    knowledgeMergedText: function (row) { return row.merged || ""; },
+  };
+});

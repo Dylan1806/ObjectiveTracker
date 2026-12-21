@@ -1,0 +1,14 @@
+# Never commit real tracker workbooks or cadet records
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+!tests/fixtures/.gitkeep
+
+# Local / editor
+.DS_Store
+Thumbs.db
+node_modules/
+.idea/
+.vscode/
+*.log
