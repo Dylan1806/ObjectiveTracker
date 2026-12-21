@@ -30,3 +30,20 @@ describe("proficiency rank and completion", () => {
     assert.equal(P.evaluateCompletion("P3", "P3"), "met");
   });
 });
+
+describe("S27 objective ID display", () => {
+  it("returns the exact Master Sheet ID without a PLO prefix", () => {
+    assert.equal(P.displayId({ id: "1.1", ploAbbr: "LOC" }), "1.1");
+    assert.equal(P.displayId({ id: "1.2", ploAbbr: "LOC" }), "1.2");
+    assert.equal(P.displayId({ id: "1.3.1", ploAbbr: "LOC" }), "1.3.1");
+    assert.equal(P.displayId({ id: "2.5.2", ploAbbr: "DP" }), "2.5.2");
+    assert.equal(P.displayId({ id: "3.3.1", ploAbbr: "EC" }), "3.3.1");
+    assert.equal(P.displayId({ id: "4.3", ploAbbr: "WF" }), "4.3");
+    assert.equal(P.displayId({ id: "5.1", ploAbbr: "SMO" }), "5.1");
+    assert.notEqual(P.displayId({ id: "1.1", ploAbbr: "LOC" }), "LOC 1.1");
+    assert.notEqual(P.displayId({ id: "2.5.2", ploAbbr: "DP" }), "DP 2.5.2");
+    assert.notEqual(P.displayId({ id: "3.3.1", ploAbbr: "EC" }), "EC 3.3.1");
+    assert.notEqual(P.displayId({ id: "4.3", ploAbbr: "WF" }), "WF 4.3");
+    assert.notEqual(P.displayId({ id: "5.1", ploAbbr: "SMO" }), "SMO 5.1");
+  });
+});

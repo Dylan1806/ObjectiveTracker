@@ -75,6 +75,28 @@
     return String(value).replace(/\u00a0/g, " ").trim();
   }
 
+  function isS27ObjectiveId(value) {
+    return /^\d+(?:\.\d+)+$/.test(asText(value));
+  }
+
+  function asObjectiveId(value, formatted) {
+    const formattedText = asText(formatted);
+    const rawText = asText(value);
+    if (isS27ObjectiveId(formattedText)) return formattedText;
+    if (isS27ObjectiveId(rawText)) return rawText;
+    return formattedText || rawText;
+  }
+
+  function cellObjectiveId(sheet, row1, col1) {
+    const addr = encodeCell(row1, col1);
+    const cell = sheet[addr];
+    if (!cell) return "";
+    if (cell.v == null || cell.v === "") {
+      return asObjectiveId("", cell.w);
+    }
+    return asObjectiveId(cell.v, cell.w);
+  }
+
   function findSheet(workbook, names, fallbackIndex) {
     const available = workbook.SheetNames || [];
     for (const name of names) {
@@ -148,7 +170,7 @@
 
     const objectives = [];
     for (let col = 8; col <= lastCol; col += 1) {
-      const id = asText(cellValue(sheet, 8, col));
+      const id = cellObjectiveId(sheet, 8, col);
       if (!id) {
         if (col > 8 && objectives.length) break;
         continue;
@@ -247,7 +269,7 @@
 
     const rows = [];
     for (let row = headerRow + 1; row <= maxRow; row += 1) {
-      const id = asText(cellValue(sheet, row, cols.id));
+      const id = cellObjectiveId(sheet, row, cols.id);
       if (!id) continue;
       rows.push({
         id,
@@ -268,11 +290,10 @@
     const byId = new Map();
     for (const row of proficiencyRows) {
       byId.set(row.id, row);
-      byId.set(row.id.replace(/\s+/g, ""), row);
     }
 
     return masterObjectives.map((objective) => {
-      const info = byId.get(objective.id) || byId.get(objective.id.replace(/\s+/g, "")) || {};
+      const info = byId.get(objective.id) || {};
       const requiredValues = Object.values(objective.required || {}).map(P.normalizeLevel);
       const knowledgeOnly = requiredValues.some(P.isKnowledgeLevel)
         && !requiredValues.some(P.isPerformanceLevel);
@@ -354,5 +375,7 @@
     cadetStatus,
     columnName,
     cellValue,
+    cellObjectiveId,
+    isS27ObjectiveId,
   };
 });
