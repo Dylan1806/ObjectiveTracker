@@ -127,6 +127,30 @@
     return objectives.some((objective) => P.isStillNeeded(statusForCadet(objective, cadet)));
   }
 
+  function selectedObjectiveIds(sheet) {
+    if (Array.isArray(sheet.objectiveIds)) return sheet.objectiveIds.slice();
+    return [].concat(sheet.mainObjectiveIds || [], sheet.makeupObjectiveIds || []);
+  }
+
+  function objectiveNeededByAny(cadets, objective) {
+    return cadets.some((cadet) => P.isStillNeeded(statusForCadet(objective, cadet)));
+  }
+
+  function hiddenObjectiveNote(count) {
+    if (!count) return "";
+    const noun = count === 1 ? "objective" : "objectives";
+    return count + " " + noun + " hidden (already met / N/A for all selected cadets)";
+  }
+
+  function omittedCadetNote(count) {
+    if (!count) return "";
+    const noun = count === 1 ? "cadet" : "cadets";
+    const verb = count === 1 ? "needs" : "need";
+    return count + " " + noun + " hidden (" + verb + " 0 selected objectives)";
+  }
+
+  const ALL_MET_MESSAGE = "All selected cadets have already met (or are N/A for) every selected objective — nothing to track.";
+
   function resolveCadetList(tracker, names, dualMode) {
     const report = M.matchPastedNames(names, tracker.cadets);
     const resolved = M.resolveSelections(report, { dualMode: dualMode || "both", includeUnmatched: false });
@@ -134,13 +158,11 @@
   }
 
   function buildGrid(cadets, objectives, showExamples) {
-    const exampleClasses = showExamples ? classesPresent(cadets).filter((cls) => ["BC", "BCL", "ICL"].includes(cls) || cadets.some((c) => c.className === "SCL")) : [];
     const examples = [];
     if (showExamples) {
       const order = ["BC", "BCL", "ICL", "SCL"];
       for (const cls of order) {
-        if (!cadetClassMatches(cadets, cls) && !(cls === "SCL" && cadets.some((c) => c.className === "SCL"))) continue;
-        if (cls === "SCL" && !cadets.some((c) => c.className === "SCL")) continue;
+        if (!cadetClassMatches(cadets, cls)) continue;
         examples.push({
           className: cls,
           name: "[Example]",
@@ -170,36 +192,45 @@
 
   function chooseLayout(sheet, cadetCount, objectiveCount) {
     if (sheet.layout === "compact" || sheet.layout === "split") return sheet.layout;
-    if (objectiveCount <= 5 && cadetCount <= 16 && (sheet.makeupObjectiveIds || []).length <= 4) {
+    if (objectiveCount <= 5 && cadetCount <= 16) {
       return "compact";
     }
     return "split";
   }
 
   function buildSheetModel(tracker, sheet) {
-    const mainObjectives = (sheet.mainObjectiveIds || []).map((id) => objectiveById(tracker, id)).filter(Boolean);
-    const makeupObjectives = (sheet.makeupObjectiveIds || []).map((id) => objectiveById(tracker, id)).filter(Boolean);
-    let cadets = (sheet.cadets || []).slice();
+    const selectedObjectives = selectedObjectiveIds(sheet).map((id) => objectiveById(tracker, id)).filter(Boolean);
+    const selectedCadets = M.sortCadets((sheet.cadets || []).slice(), sheet.sortMode || "class", sheet.pastedOrder || []);
 
-    if (sheet.onlyNeeding) {
-      const watched = mainObjectives.concat(makeupObjectives);
-      cadets = cadets.filter((cadet) => stillNeedsAny(cadet, watched));
+    let hiddenObjectives = [];
+    let objectives = selectedObjectives;
+    if (selectedCadets.length) {
+      hiddenObjectives = selectedObjectives.filter((objective) => !objectiveNeededByAny(selectedCadets, objective));
+      objectives = selectedObjectives.filter((objective) => objectiveNeededByAny(selectedCadets, objective));
     }
 
-    cadets = M.sortCadets(cadets, sheet.sortMode || "class", sheet.pastedOrder || []);
-
-    let makeupCadets = (sheet.makeupCadets || []).slice();
-    if (!makeupCadets.length && makeupObjectives.length && sheet.makeupUsesMainCadets !== false) {
-      makeupCadets = cadets.slice();
+    let omittedCadets = [];
+    let cadets = selectedCadets;
+    if (selectedObjectives.length) {
+      omittedCadets = selectedCadets.filter((cadet) => !stillNeedsAny(cadet, objectives));
+      cadets = selectedCadets.filter((cadet) => stillNeedsAny(cadet, objectives));
     }
-    makeupCadets = M.sortCadets(makeupCadets, sheet.sortMode || "class", sheet.pastedOrder || []);
 
-    const layout = chooseLayout(sheet, cadets.length, mainObjectives.length + makeupObjectives.length);
+    const layout = chooseLayout(sheet, cadets.length, objectives.length);
     const showExamples = sheet.showExamples !== false;
-    const compactObjectives = mainObjectives.concat(makeupObjectives);
+    const allMet = Boolean(
+      selectedCadets.length
+      && selectedObjectives.length
+      && !objectives.length
+    );
+    const filterNotes = [
+      hiddenObjectiveNote(hiddenObjectives.length),
+      omittedCadetNote(omittedCadets.length),
+    ].filter(Boolean);
 
     return {
       title: sheet.title || "Objective Tracker",
+      subtitle: "Spring 2027 Objective Tracker",
       subtitleParts: [
         sheet.room ? "Room " + sheet.room : "",
         sheet.teamLead ? "Team Lead: " + sheet.teamLead : "",
@@ -208,15 +239,18 @@
       notes: sheet.notes || "",
       layout,
       showExamples,
-      mainObjectives,
-      makeupObjectives,
+      selectedObjectives,
+      selectedCadets,
+      hiddenObjectives,
+      omittedCadets,
+      objectives,
       cadets,
-      makeupCadets,
-      unmatchedFootnote: cadets.some((c) => c.unmatched) || makeupCadets.some((c) => c.unmatched),
-      infoRows: mainObjectives.map(infoRowModel),
-      makeupInfoRows: makeupObjectives.map(infoRowModel),
-      mainGrid: buildGrid(cadets, layout === "compact" ? compactObjectives : mainObjectives, showExamples),
-      makeupGrid: layout !== "compact" && makeupObjectives.length ? buildGrid(makeupCadets, makeupObjectives, showExamples) : null,
+      allMet,
+      emptyMessage: allMet ? ALL_MET_MESSAGE : "",
+      filterNotes,
+      unmatchedFootnote: cadets.some((c) => c.unmatched),
+      infoRows: objectives.map(infoRowModel),
+      grid: buildGrid(cadets, objectives, showExamples),
     };
   }
 
@@ -229,6 +263,11 @@
     infoRowModel,
     classesPresent,
     stillNeedsAny,
+    selectedObjectiveIds,
+    objectiveNeededByAny,
+    hiddenObjectiveNote,
+    omittedCadetNote,
+    ALL_MET_MESSAGE,
     resolveCadetList,
     buildGrid,
     chooseLayout,

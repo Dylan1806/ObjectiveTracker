@@ -231,6 +231,19 @@ input[type="text"], input[type="search"], input[type="url"], select, textarea {
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
 }
 
+.filter-notes {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #e2d3a6;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.filter-notes p { margin: 0; }
+.filter-notes p + p { margin-top: 4px; }
+
 .hidden { display: none !important; }
 
 dialog {

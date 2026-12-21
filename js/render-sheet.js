@@ -17,8 +17,8 @@
   }
 
   function subtitleHtml(model) {
-    if (!model.subtitleParts.length) return "";
-    return `<div class="sheet-subtitle">${esc(model.subtitleParts.join("  |  "))}</div>`;
+    const parts = [model.subtitle || "Spring 2027 Objective Tracker"].concat(model.subtitleParts || []);
+    return `<div class="sheet-subtitle">${esc(parts.filter(Boolean).join("  |  "))}</div>`;
   }
 
   function whatCell(row) {
@@ -42,10 +42,6 @@
   }
 
   function infoTableHtml(model, compact) {
-    const makeup = model.makeupInfoRows.length
-      ? `<tr class="makeup-divider"><td colspan="4">Make Up Objectives</td></tr>`
-        + model.makeupInfoRows.map(infoRowHtml).join("")
-      : "";
     return `<table class="info-table ${compact ? "compact" : ""}">
       <thead>
         <tr>
@@ -56,8 +52,7 @@
         </tr>
       </thead>
       <tbody>
-        ${model.infoRows.map(infoRowHtml).join("")}
-        ${makeup}
+        ${(model.infoRows || []).map(infoRowHtml).join("")}
       </tbody>
     </table>`;
   }
@@ -139,8 +134,7 @@
       ${subtitleHtml(model)}
       ${infoTableHtml(model, true)}
       ${keyLineHtml()}
-      ${gridHtml(model.mainGrid, "Objective", "tone-gray")}
-      ${model.makeupGrid ? gridHtml(model.makeupGrid, "Make Up Objectives", "tone-gray") : ""}
+      ${gridHtml(model.grid, "Objectives", "tone-gray")}
       ${legendHtml(model)}
     </section>`;
   }
@@ -155,20 +149,25 @@
     </section>`;
     const page2 = `<section class="print-page split-page">
       <h1 class="sheet-title">${esc(model.title.replace(/: Objective Info$/, ""))}</h1>
-      <div class="sheet-subtitle">${esc((model.subtitleParts.join("  |  ") || "Objective Tracker") + "  |  Main objectives first, then make-up cadets")}</div>
-      ${gridHtml(model.mainGrid, model.title.replace(/ Objective Tracker$/, "") + ": Objectives", "tone-blue")}
-      ${model.makeupGrid ? gridHtml(model.makeupGrid, "Make-Up Cadets", "tone-blue") : ""}
+      ${subtitleHtml(model)}
+      ${gridHtml(model.grid, model.title.replace(/ Objective Tracker$/, "") + ": Objectives", "tone-blue")}
       ${legendHtml(model)}
     </section>`;
     return page1 + page2;
   }
 
   function renderSheetHtml(model) {
-    if (!model.mainObjectives.length && !model.makeupObjectives.length) {
+    if (model.allMet) {
+      return `<section class="print-page empty-page"><p>${esc(model.emptyMessage)}</p></section>`;
+    }
+    if (!(model.selectedObjectives || model.objectives || []).length) {
       return `<section class="print-page empty-page"><p>Select at least one objective to preview this sheet.</p></section>`;
     }
-    if (!model.cadets.length) {
+    if (!(model.selectedCadets || []).length) {
       return `<section class="print-page empty-page"><p>Add at least one cadet to preview this sheet.</p></section>`;
+    }
+    if (!model.objectives.length || !model.cadets.length) {
+      return `<section class="print-page empty-page"><p>${esc(model.emptyMessage || "All selected cadets have already met (or are N/A for) every selected objective — nothing to track.")}</p></section>`;
     }
     return model.layout === "compact" ? compactPage(model) : splitPages(model);
   }

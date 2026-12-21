@@ -16,7 +16,6 @@ describe("objective info-table rendering", () => {
     assert.match(row.merged, /Kb for ICL/);
     const html = infoTableHtml({
       infoRows: [row],
-      makeupInfoRows: [],
     }, false);
     assert.match(html, /colspan="3"/);
     assert.match(html, /Knowledge objective \(not P-rated\)/);
@@ -44,20 +43,22 @@ describe("objective info-table rendering", () => {
   });
 
   it("renders a compact sheet with gray achieved boxes and blank needed boxes", () => {
-    const cadets = tracker.cadets.filter((cadet) => ["Cadet, India I.", "Cadet, Quebec Q."].includes(cadet.name));
+    const cadets = tracker.cadets.filter((cadet) => ["Cadet, Juliet J.", "Cadet, Lima L."].includes(cadet.name));
     const model = buildSheetModel(tracker, {
       title: "Alpha Group 2 Objective Tracker",
       layout: "compact",
       showExamples: true,
       cadets,
-      mainObjectiveIds: ["4.3"],
-      makeupObjectiveIds: ["3.2.2"],
+      objectiveIds: ["4.3", "3.2.2"],
     });
     const html = renderSheetHtml(model);
     assert.match(html, /Alpha Group 2 Objective Tracker/);
-    assert.match(html, /Make Up Objectives/);
+    assert.match(html, /Spring 2027 Objective Tracker/);
     assert.match(html, /Group Discussion/);
     assert.equal((html.match(/<table class="cadet-grid/g) || []).length, 1);
+    assert.doesNotMatch(html, /Make Up Objectives/);
+    assert.doesNotMatch(html, /Make-Up Cadets/);
+    assert.doesNotMatch(html, /Main objectives first, then make-up cadets/);
     assert.match(html, /box gray/);
     assert.match(html, /box open/);
     assert.match(html, /\[Example\]/);
@@ -71,14 +72,13 @@ describe("objective info-table rendering", () => {
   });
 
   it("prints exact S27 IDs on a 2-page split sheet", () => {
-    const cadets = tracker.cadets.filter((cadet) => cadet.name === "Cadet, India I.");
+    const cadets = tracker.cadets.filter((cadet) => cadet.name === "Cadet, Juliet J.");
     const model = buildSheetModel(tracker, {
       title: "Alpha Group 2 Objective Tracker",
       layout: "split",
       showExamples: true,
       cadets,
-      mainObjectiveIds: ["1.1", "4.3"],
-      makeupObjectiveIds: ["5.1"],
+      objectiveIds: ["1.1", "4.3", "5.1"],
     });
     const html = renderSheetHtml(model);
     assert.match(html, /1\.1 \(Honor Code\)/);
@@ -87,6 +87,10 @@ describe("objective info-table rendering", () => {
     assert.match(html, /<th>1\.1<\/th>/);
     assert.match(html, /<th>4\.3<\/th>/);
     assert.match(html, /<th>5\.1<\/th>/);
+    assert.equal((html.match(/<table class="cadet-grid/g) || []).length, 1);
+    assert.doesNotMatch(html, /Make-Up Cadets/);
+    assert.doesNotMatch(html, /Main objectives first, then make-up cadets/);
+    assert.match(html, /Spring 2027 Objective Tracker/);
     assert.doesNotMatch(html, /LOC 1\.1/);
     assert.doesNotMatch(html, /WF 4\.3/);
     assert.doesNotMatch(html, /SMO 5\.1/);

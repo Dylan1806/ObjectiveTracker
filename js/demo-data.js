@@ -213,8 +213,7 @@
         trackerPoc: "C/Cadet, Uniform U.",
         notes: "",
         layout: "compact",
-        mainObjectiveIds: ["4.3"],
-        makeupObjectiveIds: ["3.1.1", "3.2.1", "3.2.2"],
+        objectiveIds: ["4.3", "3.1.1", "3.2.1", "3.2.2"],
         cadetNames: [
           "Cadet, India I.",
           "Cadet, Kilo K.",
@@ -235,8 +234,7 @@
         trackerPoc: "C/Cadet, Uniform U.",
         notes: "",
         layout: "split",
-        mainObjectiveIds: ["2.4.2", "3.2.2"],
-        makeupObjectiveIds: ["2.6.1.1", "2.6.1.2", "2.6.1.3", "2.6.1.4", "2.6.1.5", "2.6.1.6", "2.6.1.7", "2.6.1.8", "2.6.1.9", "2.6.1.10"],
+        objectiveIds: ["2.4.2", "3.2.2", "2.6.1.1", "2.6.1.2", "2.6.1.3", "2.6.1.4", "2.6.1.5", "2.6.1.6", "2.6.1.7", "2.6.1.8", "2.6.1.9", "2.6.1.10"],
         cadetNames: [
           "Cadet, Victor V.",
           "Cadet, Whiskey W.",
@@ -244,7 +242,6 @@
           "Cadet, Yankee Y.",
           "Cadet, Zulu Z.",
         ],
-        makeupCadetNames: ["Cadet, Yankee Y.**", "Cadet, Whiskey W."],
       },
     };
   }

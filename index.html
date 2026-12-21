@@ -80,7 +80,6 @@
                 <option value="alpha">Alphabetical</option>
               </select>
             </label>
-            <label class="check"><input type="checkbox" id="onlyNeeding"> Only cadets still needing at least 1 selected objective</label>
           </div>
         </details>
 
@@ -91,8 +90,9 @@
             <input type="search" id="objectiveSearch" placeholder="ID, title, or PLO">
           </label>
           <div class="picker-list tall" id="objectivePicker"></div>
-          <p class="hint">Click an objective to add it to Main. Use the Make-Up button to place it under the shaded Make Up Objectives divider.</p>
+          <p class="hint">Click Add to include an objective. Selected objectives print together in this order.</p>
           <div class="selected-list" id="selectedObjectives"></div>
+          <div class="filter-notes hidden" id="filterNotes"></div>
         </details>
 
         <details open>
@@ -115,10 +115,6 @@
             </label>
             <label class="check"><input type="checkbox" id="showExamples" checked> Show [Example] target level rows</label>
           </div>
-          <label class="field">
-            <span>Make-up cadets (optional, one name per line)</span>
-            <textarea id="makeupCadets" rows="3" placeholder="Leave blank to reuse the main cadet list"></textarea>
-          </label>
         </details>
       </aside>
 

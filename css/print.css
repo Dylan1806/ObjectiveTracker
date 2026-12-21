@@ -52,11 +52,6 @@
 .info-table.compact td { font-size: 8.6pt; }
 .obj-id { font-weight: 700; }
 .obj-desc { font-style: italic; margin-top: 2px; }
-.makeup-divider td {
-  background: #f2f2f2;
-  font-weight: 700;
-  text-align: left;
-}
 
 .key-line, .key-note, .legend {
   font-size: 8.5pt;

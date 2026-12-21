@@ -42,10 +42,10 @@
     cadetPicker: document.getElementById("cadetPicker"),
     selectedCadets: document.getElementById("selectedCadets"),
     sortMode: document.getElementById("sortMode"),
-    onlyNeeding: document.getElementById("onlyNeeding"),
     objectiveSearch: document.getElementById("objectiveSearch"),
     objectivePicker: document.getElementById("objectivePicker"),
     selectedObjectives: document.getElementById("selectedObjectives"),
+    filterNotes: document.getElementById("filterNotes"),
     sheetTitle: document.getElementById("sheetTitle"),
     sheetRoom: document.getElementById("sheetRoom"),
     sheetLead: document.getElementById("sheetLead"),
@@ -53,7 +53,6 @@
     sheetNotes: document.getElementById("sheetNotes"),
     layoutMode: document.getElementById("layoutMode"),
     showExamples: document.getElementById("showExamples"),
-    makeupCadets: document.getElementById("makeupCadets"),
     previewStage: document.getElementById("previewStage"),
     printRoot: document.getElementById("printRoot"),
     settingsDialog: document.getElementById("settingsDialog"),
@@ -72,11 +71,8 @@
       layout: "auto",
       showExamples: true,
       sortMode: "class",
-      onlyNeeding: false,
       cadets: [],
-      makeupCadets: [],
-      mainObjectiveIds: [],
-      makeupObjectiveIds: [],
+      objectiveIds: [],
       pastedOrder: [],
     };
   }
@@ -169,20 +165,13 @@
     sheet.trackerPoc = preset.trackerPoc || "";
     sheet.notes = preset.notes || "";
     sheet.layout = preset.layout || "auto";
-    sheet.mainObjectiveIds = preset.mainObjectiveIds.slice();
-    sheet.makeupObjectiveIds = preset.makeupObjectiveIds.slice();
+    sheet.objectiveIds = (preset.objectiveIds || []).slice();
     sheet.pastedOrder = preset.cadetNames.slice();
     const resolved = OT.resolveSelections(
       OT.matchPastedNames(preset.cadetNames, state.tracker.cadets),
       { dualMode: "combine", includeUnmatched: false }
     );
     sheet.cadets = resolved.selected;
-    if (preset.makeupCadetNames) {
-      sheet.makeupCadets = OT.resolveSelections(
-        OT.matchPastedNames(preset.makeupCadetNames, state.tracker.cadets),
-        { dualMode: "both", includeUnmatched: false }
-      ).selected;
-    }
     return sheet;
   }
 
@@ -196,8 +185,6 @@
     els.layoutMode.value = sheet.layout;
     els.showExamples.checked = sheet.showExamples !== false;
     els.sortMode.value = sheet.sortMode || "class";
-    els.onlyNeeding.checked = Boolean(sheet.onlyNeeding);
-    els.makeupCadets.value = (sheet.makeupCadetText || "");
   }
 
   function syncSheetFromForm() {
@@ -210,17 +197,6 @@
     sheet.layout = els.layoutMode.value;
     sheet.showExamples = els.showExamples.checked;
     sheet.sortMode = els.sortMode.value;
-    sheet.onlyNeeding = els.onlyNeeding.checked;
-    sheet.makeupCadetText = els.makeupCadets.value;
-    if (state.tracker && sheet.makeupCadetText.trim()) {
-      const names = OT.parsePastedNames(sheet.makeupCadetText);
-      sheet.makeupCadets = OT.resolveSelections(
-        OT.matchPastedNames(names, state.tracker.cadets),
-        { dualMode: "both", includeUnmatched: els.includeUnmatched.checked }
-      ).selected;
-    } else {
-      sheet.makeupCadets = [];
-    }
   }
 
   function renderTabs() {
@@ -289,12 +265,10 @@
         parts.push(`<div class="plo-group">${OT.esc(objective.ploLabel || objective.ploAbbr)}</div>`);
         lastPlo = ploKey;
       }
+      const selected = activeSheet().objectiveIds.includes(objective.id);
       parts.push(`<div class="pick-item">
         <span>${OT.esc(OT.displayId(objective))} · ${OT.esc(objective.shortDescription || "")}${objective.isRollup ? '<span class="badge">Σ</span>' : ""}</span>
-        <span>
-          <button type="button" class="btn small" data-add-main="${OT.esc(objective.id)}">Main</button>
-          <button type="button" class="btn small" data-add-makeup="${OT.esc(objective.id)}">Make-Up</button>
-        </span>
+        <button type="button" class="btn small" data-toggle-objective="${OT.esc(objective.id)}">${selected ? "Remove" : "Add"}</button>
       </div>`);
     }
     els.objectivePicker.innerHTML = parts.join("");
@@ -302,25 +276,34 @@
 
   function renderSelectedObjectives() {
     const sheet = activeSheet();
-    const rows = [];
-    for (const id of sheet.mainObjectiveIds) rows.push({ id, kind: "Main" });
-    for (const id of sheet.makeupObjectiveIds) rows.push({ id, kind: "Make-Up" });
-    if (!rows.length) {
+    if (!sheet.objectiveIds.length) {
       els.selectedObjectives.innerHTML = "No objectives selected yet.";
       return;
     }
-    els.selectedObjectives.innerHTML = rows.map((row) => {
-      const objective = state.tracker ? OT.objectiveById(state.tracker, row.id) : { id: row.id };
+    els.selectedObjectives.innerHTML = sheet.objectiveIds.map((id) => {
+      const objective = state.tracker ? OT.objectiveById(state.tracker, id) : { id };
       return `<div class="selected-item">
-        <span>${row.kind}: ${OT.esc(objective ? OT.displayId(objective) : row.id)} ${objective && objective.shortDescription ? "· " + OT.esc(objective.shortDescription) : ""}</span>
-        <button type="button" class="btn small" data-remove-objective="${OT.esc(row.id)}" data-kind="${row.kind}">Remove</button>
+        <span>${OT.esc(objective ? OT.displayId(objective) : id)} ${objective && objective.shortDescription ? "· " + OT.esc(objective.shortDescription) : ""}</span>
+        <button type="button" class="btn small" data-remove-objective="${OT.esc(id)}">Remove</button>
       </div>`;
     }).join("");
+  }
+
+  function renderFilterNotes(model) {
+    const notes = (model && model.filterNotes) || [];
+    if (!notes.length) {
+      els.filterNotes.classList.add("hidden");
+      els.filterNotes.innerHTML = "";
+      return;
+    }
+    els.filterNotes.classList.remove("hidden");
+    els.filterNotes.innerHTML = notes.map((note) => `<p>${OT.esc(note)}</p>`).join("");
   }
 
   function renderPreview() {
     if (!state.tracker) {
       els.previewStage.innerHTML = "<p>Load the workbook or try demo data to see the print preview.</p>";
+      renderFilterNotes(null);
       return;
     }
     syncSheetFromForm();
@@ -328,6 +311,7 @@
     const current = OT.buildSheetModel(state.tracker, activeSheet());
     els.previewStage.innerHTML = OT.renderSheetHtml(current);
     els.printRoot.innerHTML = OT.renderSheetsHtml(state.printAll ? models : [current]);
+    renderFilterNotes(current);
   }
 
   function renderAll() {
@@ -478,7 +462,7 @@
 
     els.cadetSearch.addEventListener("input", renderCadetPicker);
     els.objectiveSearch.addEventListener("input", renderObjectivePicker);
-    ["sheetTitle", "sheetRoom", "sheetLead", "sheetPoc", "sheetNotes", "layoutMode", "showExamples", "sortMode", "onlyNeeding", "makeupCadets"].forEach((id) => {
+    ["sheetTitle", "sheetRoom", "sheetLead", "sheetPoc", "sheetNotes", "layoutMode", "showExamples", "sortMode"].forEach((id) => {
       els[id].addEventListener("input", renderPreview);
       els[id].addEventListener("change", renderPreview);
     });
@@ -537,26 +521,22 @@
       renderAll();
     });
     els.objectivePicker.addEventListener("click", (event) => {
-      const main = event.target.closest("[data-add-main]");
-      const makeup = event.target.closest("[data-add-makeup]");
+      const btn = event.target.closest("[data-toggle-objective]");
+      if (!btn) return;
       const sheet = activeSheet();
-      if (main && !sheet.mainObjectiveIds.includes(main.dataset.addMain)) {
-        sheet.makeupObjectiveIds = sheet.makeupObjectiveIds.filter((id) => id !== main.dataset.addMain);
-        sheet.mainObjectiveIds.push(main.dataset.addMain);
-        renderAll();
+      const id = btn.dataset.toggleObjective;
+      if (sheet.objectiveIds.includes(id)) {
+        sheet.objectiveIds = sheet.objectiveIds.filter((item) => item !== id);
+      } else {
+        sheet.objectiveIds.push(id);
       }
-      if (makeup && !sheet.makeupObjectiveIds.includes(makeup.dataset.addMakeup)) {
-        sheet.mainObjectiveIds = sheet.mainObjectiveIds.filter((id) => id !== makeup.dataset.addMakeup);
-        sheet.makeupObjectiveIds.push(makeup.dataset.addMakeup);
-        renderAll();
-      }
+      renderAll();
     });
     els.selectedObjectives.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-remove-objective]");
       if (!btn) return;
       const sheet = activeSheet();
-      sheet.mainObjectiveIds = sheet.mainObjectiveIds.filter((id) => id !== btn.dataset.removeObjective);
-      sheet.makeupObjectiveIds = sheet.makeupObjectiveIds.filter((id) => id !== btn.dataset.removeObjective);
+      sheet.objectiveIds = sheet.objectiveIds.filter((id) => id !== btn.dataset.removeObjective);
       renderAll();
     });
     els.dualPanel.addEventListener("click", (event) => {
