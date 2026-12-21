@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Det 250 Objective Tracker Sheet Builder</title>
+  <meta name="description" content="Client-side AFROTC Detachment 250 tool for building printable POC objective tracker sheets from the Spring 2027 Master Objective Tracker.">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">AFROTC Detachment 250 · Spring 2027</p>
+        <h1>Objective Tracker Sheet Builder</h1>
+        <p class="lede">Build printable POC tracker sheets from the master workbook. Parsing stays in this browser. Nothing is uploaded.</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-pill" id="statusPill" data-state="empty">No workbook loaded</div>
+        <button type="button" class="btn primary" id="printCurrentBtn">Export / Print PDF</button>
+      </div>
+    </header>
+
+    <section class="load-card">
+      <div class="load-actions">
+        <a class="btn primary" id="sharePointDownload" href="https://iowastate.sharepoint.com/:x:/s/Detachment250-POCChat/cQrOxRQAlJHWQpQmiXSDfhs8EgUDfXAzHrX1E12SM2xGzrJs2Q?download=1" target="_blank" rel="noopener">Download Latest from SharePoint</a>
+        <button type="button" class="btn" id="pickFileBtn">Choose .xlsx File</button>
+        <button type="button" class="btn" id="linkCloudBtn">Link OneDrive-Synced File</button>
+        <button type="button" class="btn" id="refreshCloudBtn" disabled>Refresh from Cloud File</button>
+        <button type="button" class="btn ghost" id="demoBtn">Try Demo Data</button>
+        <button type="button" class="btn ghost" id="settingsBtn">Settings</button>
+      </div>
+      <div class="dropzone" id="dropzone" tabindex="0">
+        <strong>Drop the S27 Objective Tracker workbook here</strong>
+        <span>Read-only. The file never leaves this computer.</span>
+      </div>
+      <p class="hint" id="fsHint"></p>
+      <input type="file" id="fileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    </section>
+
+    <section class="workspace">
+      <aside class="builder">
+        <div class="sheet-tabs" id="sheetTabs"></div>
+        <div class="sheet-tab-actions">
+          <button type="button" class="btn small" id="addSheetBtn">Add Sheet</button>
+          <button type="button" class="btn small" id="dupSheetBtn">Duplicate</button>
+          <button type="button" class="btn small" id="removeSheetBtn">Remove</button>
+          <button type="button" class="btn small" id="printAllBtn">Print All Sheets</button>
+        </div>
+
+        <details open>
+          <summary>Cadets</summary>
+          <label class="field">
+            <span>Paste from Excel</span>
+            <textarea id="pasteNames" rows="5" placeholder="Paste a column of cadet names, one per line"></textarea>
+          </label>
+          <div class="row-actions">
+            <button type="button" class="btn small" id="applyPasteBtn">Match Pasted Names</button>
+            <label class="check"><input type="checkbox" id="includeUnmatched"> Include unmatched names as flagged blank rows</label>
+          </div>
+          <div class="diagnostics" id="matchDiagnostics">Paste names or pick cadets from the tracker.</div>
+          <div class="dual-panel hidden" id="dualPanel"></div>
+
+          <label class="field">
+            <span>Search tracker cadets</span>
+            <input type="search" id="cadetSearch" placeholder="Type a last name">
+          </label>
+          <div class="pill-row" id="classPills"></div>
+          <div class="pill-row" id="flightPills"></div>
+          <div class="picker-list" id="cadetPicker"></div>
+          <div class="selected-list" id="selectedCadets"></div>
+
+          <div class="inline-fields">
+            <label class="field">
+              <span>Sort</span>
+              <select id="sortMode">
+                <option value="class">By Class (ICL → BCL → BC → SCL)</option>
+                <option value="pasted">Pasted Order</option>
+                <option value="alpha">Alphabetical</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="onlyNeeding"> Only cadets still needing at least 1 selected objective</label>
+          </div>
+        </details>
+
+        <details open>
+          <summary>Objectives</summary>
+          <label class="field">
+            <span>Search objectives</span>
+            <input type="search" id="objectiveSearch" placeholder="ID, title, or PLO">
+          </label>
+          <div class="picker-list tall" id="objectivePicker"></div>
+          <p class="hint">Click an objective to add it to Main. Use the Make-Up button to place it under the shaded Make Up Objectives divider.</p>
+          <div class="selected-list" id="selectedObjectives"></div>
+        </details>
+
+        <details open>
+          <summary>Sheet Details</summary>
+          <label class="field"><span>Sheet title</span><input type="text" id="sheetTitle" value="Alpha Group 2 Objective Tracker"></label>
+          <div class="inline-fields">
+            <label class="field"><span>Room</span><input type="text" id="sheetRoom" placeholder="2105"></label>
+            <label class="field"><span>Team Lead</span><input type="text" id="sheetLead" placeholder="C/Capt Example"></label>
+            <label class="field"><span>Tracker / POC</span><input type="text" id="sheetPoc" placeholder="C/Maj Example"></label>
+          </div>
+          <label class="field"><span>Notes / footnote</span><textarea id="sheetNotes" rows="2"></textarea></label>
+          <div class="inline-fields">
+            <label class="field">
+              <span>Layout</span>
+              <select id="layoutMode">
+                <option value="auto">Auto</option>
+                <option value="compact">Compact 1-Page</option>
+                <option value="split">2-Page Split</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="showExamples" checked> Show [Example] target level rows</label>
+          </div>
+          <label class="field">
+            <span>Make-up cadets (optional, one name per line)</span>
+            <textarea id="makeupCadets" rows="3" placeholder="Leave blank to reuse the main cadet list"></textarea>
+          </label>
+        </details>
+      </aside>
+
+      <section class="preview-pane">
+        <div class="preview-toolbar">
+          <h2>Live print preview</h2>
+          <p>Letter portrait. Use Export / Print PDF and choose Save as PDF.</p>
+        </div>
+        <div class="preview-stage" id="previewStage"></div>
+      </section>
+    </section>
+  </div>
+
+  <div class="print-root" id="printRoot" hidden></div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="settings-form">
+      <h2>Settings</h2>
+      <label class="field">
+        <span>SharePoint download URL</span>
+        <input type="url" id="sharePointUrl" >
+      </label>
+      <p class="hint">Change this if the semester workbook link changes. The tool still never uploads the file.</p>
+      <div class="row-actions">
+        <button type="submit" class="btn primary" value="save" id="saveSettingsBtn">Save</button>
+        <button type="submit" class="btn" value="cancel">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/vendor/xlsx.full.min.js"></script>
+  <script src="js/proficiency.js"></script>
+  <script src="js/parse-workbook.js"></script>
+  <script src="js/match-cadets.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/sheet-model.js"></script>
+  <script src="js/render-sheet.js"></script>
+  <script src="js/file-access.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
