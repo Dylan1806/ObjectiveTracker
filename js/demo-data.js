@@ -143,8 +143,8 @@
     { flight: "Alpha", name: "Cadet, Kilo K.", asLevel: "AS250", className: "BCL", scores: scoresFor({ "4.3": "P1", "3.1.1": "P1", "3.2.1": "P2", "3.2.2": "P2", "2.4.2": "Ka", "2.6.1.1": "P2", "2.6.1.2": "P1" }) },
     { flight: "Alpha", name: "Cadet, Lima L.", asLevel: "AS200", className: "BCL", scores: scoresFor({ "4.3": "", "3.1.1": "", "3.2.1": "P1", "3.2.2": "P1", "2.4.2": "", "2.6.1.1": "" }) },
     { flight: "Alpha", name: "Cadet, Mike M.", asLevel: "AS200", className: "BCL", scores: scoresFor({ "4.3": "P1", "3.1.1": "P1", "3.2.1": "", "3.2.2": "P2", "2.4.2": "Ka" }) },
-    { flight: "Alpha", name: "Cadet, November N.", asLevel: "AS200", className: "BCL", scores: scoresFor({ "3.2.1": "P2", "3.2.2": "P1" }) },
-    { flight: "Alpha", name: "Cadet, Oscar O.", asLevel: "AS200", className: "BCL", scores: scoresFor({ "4.3": "P1", "3.2.1": "P2" }) },
+    { flight: "Charlie", name: "Cadet, November N.", asLevel: "AS200", className: "BCL", scores: scoresFor({ "3.2.1": "P2", "3.2.2": "P1" }) },
+    { flight: "Charlie", name: "Cadet, Oscar O.", asLevel: "AS200", className: "BCL", scores: scoresFor({ "4.3": "P1", "3.2.1": "P2" }) },
     { flight: "Alpha", name: "Cadet, Papa P.", asLevel: "AS250", className: "BC", scores: scoresFor({ "3.2.1": "P1", "3.2.2": "P1", "2.4.2": "" }) },
     { flight: "Alpha", name: "Cadet, Papa P.**", asLevel: "AS250", className: "BCL", dualListed: true, baseName: "Cadet, Papa P.", scores: scoresFor({ "4.3": "P1", "3.1.1": "P1", "3.2.1": "P1", "3.2.2": "P2", "2.4.2": "Ka" }) },
     { flight: "Alpha", name: "Cadet, Quebec Q.", asLevel: "AS100", className: "BC", scores: scoresFor({ "3.2.1": "", "3.2.2": "P1", "2.4.2": "", "2.6.1.1": "P1" }) },
@@ -199,7 +199,7 @@
         requiredLevel: objective.requiredLevel,
         achievement: objective.achievement,
       })),
-      flights: ["Alpha", "Bravo", "Delta"],
+      flights: ["Alpha", "Bravo", "Charlie", "Delta"],
       classes: ["BC", "BCL", "ICL", "SCL"],
     };
   }

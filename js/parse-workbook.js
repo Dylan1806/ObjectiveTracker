@@ -213,7 +213,7 @@
 
       cadets.push({
         row,
-        flight: asText(cellValue(sheet, row, 1)),
+        flight: cleanFlightLabel(cellValue(sheet, row, 1)),
         name,
         asLevel: asText(cellValue(sheet, row, 3)),
         className: asText(cellValue(sheet, row, 4)).toUpperCase(),
@@ -340,7 +340,7 @@
       objectives,
       cadets: parsedMaster.cadets,
       proficiencyRows,
-      flights: unique(parsedMaster.cadets.map((c) => c.flight).filter(Boolean)),
+      flights: listFlights(parsedMaster.cadets).map((flight) => flight.label),
       classes: unique(parsedMaster.cadets.map((c) => c.className).filter(Boolean)),
     };
   }
@@ -361,6 +361,41 @@
     return Array.from(new Set(values));
   }
 
+  function cleanFlightLabel(value) {
+    return asText(value).replace(/\s+/g, " ");
+  }
+
+  function flightKey(value) {
+    return cleanFlightLabel(value).toLowerCase();
+  }
+
+  function listFlights(cadets) {
+    const groups = new Map();
+    for (const cadet of cadets || []) {
+      const label = cleanFlightLabel(cadet && cadet.flight);
+      if (!label) continue;
+      const key = label.toLowerCase();
+      if (!groups.has(key)) groups.set(key, { key, label, count: 0 });
+      groups.get(key).count += 1;
+    }
+    return Array.from(groups.values()).sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
+  }
+
+  function cadetsInFlight(cadets, flight) {
+    const key = flightKey(flight);
+    if (!key) return [];
+    const seen = new Set();
+    const matched = [];
+    for (const cadet of cadets || []) {
+      if (flightKey(cadet.flight) !== key) continue;
+      const id = String(cadet.name || "") + "\0" + String(cadet.className || "");
+      if (seen.has(id)) continue;
+      seen.add(id);
+      matched.push(cadet);
+    }
+    return matched;
+  }
+
   function cadetStatus(cadet, objective) {
     const required = (objective.required && objective.required[cadet.className]) || "";
     return P.evaluateCompletion(cadet.scores ? cadet.scores[objective.id] : "", required);
@@ -377,5 +412,9 @@
     cellValue,
     cellObjectiveId,
     isS27ObjectiveId,
+    cleanFlightLabel,
+    flightKey,
+    listFlights,
+    cadetsInFlight,
   };
 });

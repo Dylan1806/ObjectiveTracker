@@ -38,7 +38,9 @@
     dualPanel: document.getElementById("dualPanel"),
     cadetSearch: document.getElementById("cadetSearch"),
     classPills: document.getElementById("classPills"),
-    flightPills: document.getElementById("flightPills"),
+    flightDropdown: document.getElementById("flightDropdown"),
+    addFlightBtn: document.getElementById("addFlightBtn"),
+    flightHint: document.getElementById("flightHint"),
     cadetPicker: document.getElementById("cadetPicker"),
     selectedCadets: document.getElementById("selectedCadets"),
     sortMode: document.getElementById("sortMode"),
@@ -209,7 +211,7 @@
     if (!state.tracker) {
       els.cadetPicker.innerHTML = "<div>Load a workbook or try demo data.</div>";
       els.classPills.innerHTML = "";
-      els.flightPills.innerHTML = "";
+      renderFlightSelect();
       return;
     }
     const query = els.cadetSearch.value.trim().toLowerCase();
@@ -217,9 +219,7 @@
     els.classPills.innerHTML = ["BC", "BCL", "ICL", "SCL"].map((cls) => (
       `<button type="button" class="pill" data-class="${cls}">Add all ${cls}</button>`
     )).join("");
-    els.flightPills.innerHTML = (state.tracker.flights || []).map((flight) => (
-      `<button type="button" class="pill" data-flight="${OT.esc(flight)}">Add ${OT.esc(flight)}</button>`
-    )).join("");
+    renderFlightSelect();
 
     els.cadetPicker.innerHTML = state.tracker.cadets
       .filter((cadet) => !query || cadet.name.toLowerCase().includes(query) || cadet.className.toLowerCase().includes(query))
@@ -227,6 +227,32 @@
         <span>${OT.esc(cadet.name)} · ${OT.esc(cadet.className)}${cadet.flight ? " · " + OT.esc(cadet.flight) : ""}</span>
         <button type="button" class="btn small" data-add-cadet="${OT.esc(cadet.name)}" ${selectedNames.has(cadet.name) ? "disabled" : ""}>Add</button>
       </div>`).join("");
+  }
+
+  function renderFlightSelect() {
+    const flights = state.tracker ? OT.listFlights(state.tracker.cadets) : [];
+    const previous = els.flightDropdown.value;
+    if (!state.tracker) {
+      els.flightDropdown.innerHTML = "<option value=\"\">No flights</option>";
+      els.flightDropdown.disabled = true;
+      els.addFlightBtn.disabled = true;
+      els.flightHint.textContent = "Load a workbook or try demo data to choose a flight.";
+      return;
+    }
+    if (!flights.length) {
+      els.flightDropdown.innerHTML = "<option value=\"\">No flights</option>";
+      els.flightDropdown.disabled = true;
+      els.addFlightBtn.disabled = true;
+      els.flightHint.textContent = "No flights assigned in column A yet — once flights are added to Master Sheet, they'll appear here automatically.";
+      return;
+    }
+    els.flightDropdown.disabled = false;
+    els.addFlightBtn.disabled = false;
+    els.flightDropdown.innerHTML = flights.map((flight) => (
+      `<option value="${OT.esc(flight.label)}">${OT.esc(flight.label)} (${flight.count})</option>`
+    )).join("");
+    if (flights.some((flight) => flight.label === previous)) els.flightDropdown.value = previous;
+    els.flightHint.textContent = "Add Flight appends every cadet in the selected flight.";
   }
 
   function renderSelectedCadets() {
@@ -509,10 +535,9 @@
       if (!btn || !state.tracker) return;
       addCadets(state.tracker.cadets.filter((cadet) => cadet.className === btn.dataset.class));
     });
-    els.flightPills.addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-flight]");
-      if (!btn || !state.tracker) return;
-      addCadets(state.tracker.cadets.filter((cadet) => cadet.flight === btn.dataset.flight));
+    els.addFlightBtn.addEventListener("click", () => {
+      if (!state.tracker || els.addFlightBtn.disabled) return;
+      addCadets(OT.cadetsInFlight(state.tracker.cadets, els.flightDropdown.value));
     });
     els.selectedCadets.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-remove-cadet]");

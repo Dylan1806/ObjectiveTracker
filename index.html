@@ -66,8 +66,14 @@
             <span>Search tracker cadets</span>
             <input type="search" id="cadetSearch" placeholder="Type a last name">
           </label>
-          <div class="pill-row" id="classPills"></div>
-          <div class="pill-row" id="flightPills"></div>
+          <div class="quick-select-row">
+            <div class="pill-row" id="classPills"></div>
+            <div class="flight-quick" id="flightQuick">
+              <select id="flightDropdown" aria-label="Flight" disabled></select>
+              <button type="button" class="btn small" id="addFlightBtn" disabled>Add Flight</button>
+            </div>
+          </div>
+          <p class="hint flight-hint" id="flightHint">Load a workbook or try demo data to choose a flight.</p>
           <div class="picker-list" id="cadetPicker"></div>
           <div class="selected-list" id="selectedCadets"></div>
 
