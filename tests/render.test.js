@@ -54,6 +54,7 @@ describe("objective info-table rendering", () => {
     const html = renderSheetHtml(model);
     assert.match(html, /Alpha Group 2 Objective Tracker/);
     assert.match(html, /Spring 2027 Objective Tracker/);
+    assert.match(html, /class="proficiency-bar"/);
     assert.match(html, /P1: Partially Proficient \(do\/participate\) · P2: Competent \(command, direct\) · P3: Highly Proficient \(coach\/mentor, supervise, instruct\)/);
     assert.doesNotMatch(html, /Ka: Remember · Kb: Understand/);
     assert.match(html, /Group Discussion/);
@@ -96,9 +97,36 @@ describe("objective info-table rendering", () => {
     assert.doesNotMatch(html, /Objective Proficiency Code Key/);
     assert.doesNotMatch(html, /Bloom's Remember/);
     assert.match(html, /Objective Notes/);
+    const pages = html.split(/<section class="print-page split-page/);
+    assert.equal(pages.length, 3);
+    assert.doesNotMatch(pages[1], /proficiency-bar/);
+    assert.match(pages[2], /class="proficiency-bar/);
+    assert.match(pages[2], /P1: Partially Proficient \(do\/participate\)/);
     assert.doesNotMatch(html, /LOC 1\.1/);
     assert.doesNotMatch(html, /WF 4\.3/);
     assert.doesNotMatch(html, /SMO 5\.1/);
+  });
+
+  it("renders the bold proficiency bar on the compact page and the 2-page Cadet Grid page", () => {
+    const cadets = tracker.cadets.filter((cadet) => cadet.name === "Cadet, Juliet J.");
+    const compact = renderSheetHtml(buildSheetModel(tracker, {
+      title: "Alpha Group 2 Objective Tracker",
+      layout: "compact",
+      showExamples: true,
+      cadets,
+      objectiveIds: ["4.3", "3.2.2"],
+    }));
+    const split = renderSheetHtml(buildSheetModel(tracker, {
+      title: "Alpha Group 2 Objective Tracker",
+      layout: "split",
+      showExamples: true,
+      cadets,
+      objectiveIds: ["4.3", "3.2.2"],
+    }));
+    assert.match(compact, /class="print-page compact-page"[\s\S]*class="proficiency-bar"/);
+    assert.equal((split.match(/class="proficiency-bar"/g) || []).length, 1);
+    assert.match(split, /class="print-page split-page grid-page"[\s\S]*class="proficiency-bar"[\s\S]*class="cadet-grid/);
+    assert.doesNotMatch(split.split('grid-page')[0], /proficiency-bar/);
   });
 
   it("prepends Ka/Kb on the compact proficiency bar when an active objective needs them", () => {
@@ -127,7 +155,7 @@ describe("objective info-table rendering", () => {
     assert.equal(model.objectives.length, 11);
     const html = renderSheetHtml(model);
     assert.match(html, /class="info-table dense denser"/);
-    assert.equal((html.match(/class="print-page split-page"/g) || []).length, 2);
+    assert.equal((html.match(/class="print-page split-page/g) || []).length, 2);
     assert.doesNotMatch(html, /Objective Proficiency Code Key/);
     assert.equal((html.match(/<tr>/g) || []).filter((row) => row).length > 0, true);
     assert.equal(model.infoRows.length, 11);

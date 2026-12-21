@@ -151,9 +151,10 @@
       <h2 class="section-title">Objective Notes</h2>
       ${infoTableHtml(model, false)}
     </section>`;
-    const page2 = `<section class="print-page split-page">
+    const page2 = `<section class="print-page split-page grid-page">
       <h1 class="sheet-title">${esc(model.title.replace(/: Objective Info$/, ""))}</h1>
       ${subtitleHtml(model)}
+      ${proficiencyBarHtml(model)}
       ${gridHtml(model.grid, model.title.replace(/ Objective Tracker$/, "") + ": Objectives", "tone-blue")}
       ${legendHtml(model)}
     </section>`;
