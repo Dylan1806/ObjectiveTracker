@@ -48,7 +48,7 @@ Click **Try Demo Data** to preview the builder and print layout with a synthetic
 
 1. Load the workbook. The status pill shows filename, modified time, cadet count, and objective count.
 2. Paste cadet names from Excel, or pick them from the tracker. Dual-listed `**` AS250 names are detected so you can keep both rows or combine them into one `BCL/BC` row.
-3. Select main objectives and optional make-up objectives.
+3. Select the objectives to track. Objectives already met or N/A for every selected cadet are omitted from the printout, as are cadets who need none of the selected objectives.
 4. Edit the sheet title, room, team lead, tracker/POC, and notes.
 5. Choose **Auto / Compact 1-Page** or **2-Page Split**.
 6. Check the live print preview, then click **Export / Print PDF** and save as PDF.

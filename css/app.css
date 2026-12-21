@@ -88,6 +88,33 @@ html, body {
   align-items: center;
 }
 
+.quick-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 4px;
+}
+
+.flight-quick {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.flight-quick select {
+  min-width: 132px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font: inherit;
+}
+
+.flight-quick .btn { height: 32px; }
+.flight-hint { margin: 0 0 8px; }
+
 .dropzone {
   margin-top: 12px;
   border: 2px dashed #b7bec8;
@@ -230,6 +257,19 @@ input[type="text"], input[type="search"], input[type="url"], select, textarea {
   margin: 0 auto 18px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
 }
+
+.filter-notes {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #e2d3a6;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.filter-notes p { margin: 0; }
+.filter-notes p + p { margin-top: 4px; }
 
 .hidden { display: none !important; }
 

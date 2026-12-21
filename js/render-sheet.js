@@ -17,8 +17,8 @@
   }
 
   function subtitleHtml(model) {
-    if (!model.subtitleParts.length) return "";
-    return `<div class="sheet-subtitle">${esc(model.subtitleParts.join("  |  "))}</div>`;
+    const parts = [model.subtitle || "Spring 2027 Objective Tracker"].concat(model.subtitleParts || []);
+    return `<div class="sheet-subtitle">${esc(parts.filter(Boolean).join("  |  "))}</div>`;
   }
 
   function whatCell(row) {
@@ -42,11 +42,11 @@
   }
 
   function infoTableHtml(model, compact) {
-    const makeup = model.makeupInfoRows.length
-      ? `<tr class="makeup-divider"><td colspan="4">Make Up Objectives</td></tr>`
-        + model.makeupInfoRows.map(infoRowHtml).join("")
-      : "";
-    return `<table class="info-table ${compact ? "compact" : ""}">
+    const rowCount = (model.infoRows || []).length;
+    const dense = rowCount >= 7;
+    const denser = rowCount >= 10;
+    const classes = ["info-table", compact ? "compact" : "", dense ? "dense" : "", denser ? "denser" : ""].filter(Boolean).join(" ");
+    return `<table class="${classes}">
       <thead>
         <tr>
           <th>Objective (what it is)</th>
@@ -56,28 +56,28 @@
         </tr>
       </thead>
       <tbody>
-        ${model.infoRows.map(infoRowHtml).join("")}
-        ${makeup}
+        ${(model.infoRows || []).map(infoRowHtml).join("")}
       </tbody>
     </table>`;
   }
 
-  function keyLineHtml() {
-    return `<p class="key-line"><strong>Key:</strong> P1 = can do most parts, needs help on hardest parts (partially proficient). P2 = can do all parts, needs only a spot check (competent). P3 = does it quickly and accurately, can teach others (highly proficient).</p>`;
+  function objectivesNeedKnowledge(objectives) {
+    return (objectives || []).some((objective) => {
+      const required = objective.required || {};
+      return ["BC", "BCL", "ICL", "SCL"].some((cls) => {
+        const level = P.normalizeLevel(required[cls] || "");
+        return level === "Ka" || level === "Kb";
+      });
+    });
   }
 
-  function codeKeyHtml() {
-    return `<h2 class="section-title">Objective Proficiency Code Key</h2>
-      <table class="code-key">
-        <tbody>
-          <tr><th>Ka</th><td>Recall basic facts from memory (Bloom's Remember).</td></tr>
-          <tr><th>Kb</th><td>Summarize basic facts from memory and draw conclusions about the subject (Bloom's Understand).</td></tr>
-          <tr><th>P1</th><td>Can do most parts of the task. Needs help only on the hardest parts (Partially Proficient: do/participate).</td></tr>
-          <tr><th>P2</th><td>Can do all parts of the task. Needs only a spot check of completed work (Competent: command, direct).</td></tr>
-          <tr><th>P3</th><td>Can do the complete task quickly and accurately. Can tell or show others how (Highly Proficient: coach/mentor, supervise, instruct).</td></tr>
-        </tbody>
-      </table>
-      <p class="key-note">Ka/Kb = knowledge levels; P1–P3 = performance levels. Achieving a performance level assumes the knowledge has been achieved.</p>`;
+  function proficiencyBarHtml(model) {
+    const performance = "P1: Partially Proficient (do/participate) · P2: Competent (command, direct) · P3: Highly Proficient (coach/mentor, supervise, instruct)";
+    const knowledge = objectivesNeedKnowledge(model.objectives);
+    const text = knowledge
+      ? "Ka: Remember · Kb: Understand · " + performance
+      : performance;
+    return `<p class="proficiency-bar${knowledge ? " knowledge" : ""}">${esc(text)}</p>`;
   }
 
   function cellClass(cell) {
@@ -94,11 +94,19 @@
       <td class="name">${esc(row.name)}</td>
       ${row.cells.map((cell) => `<td class="${cellClass(cell)}">${esc(cell.text)}</td>`).join("")}
     </tr>`).join("");
-    const cadetRows = grid.rows.map((row) => `<tr class="${row.unmatched ? "unmatched-row" : ""}">
+    const cadetRows = grid.rows.map((row, idx) => {
+      const prev = grid.rows[idx - 1];
+      const next = grid.rows[idx + 1];
+      const classes = [];
+      if (row.unmatched) classes.push("unmatched-row");
+      if (prev && prev.className !== row.className) classes.push("class-group-start");
+      if (next && next.className !== row.className) classes.push("class-group-end");
+      return `<tr class="${classes.join(" ")}">
       <td>${esc(row.className)}</td>
       <td class="name">${esc(row.name)}${row.unmatched ? " †" : ""}</td>
       ${row.cells.map((cell) => `<td class="${cellClass(cell)}">${esc(cell.text)}</td>`).join("")}
-    </tr>`).join("");
+    </tr>`;
+    }).join("");
 
     return `<table class="cadet-grid ${headerTone || ""}">
       <thead>
@@ -137,10 +145,9 @@
     return `<section class="print-page compact-page">
       <h1 class="sheet-title">${esc(model.title)}</h1>
       ${subtitleHtml(model)}
+      ${proficiencyBarHtml(model)}
       ${infoTableHtml(model, true)}
-      ${keyLineHtml()}
-      ${gridHtml(model.mainGrid, "Objective", "tone-gray")}
-      ${model.makeupGrid ? gridHtml(model.makeupGrid, "Make Up Objectives", "tone-gray") : ""}
+      ${gridHtml(model.grid, "Objectives", "tone-gray")}
       ${legendHtml(model)}
     </section>`;
   }
@@ -149,26 +156,31 @@
     const page1 = `<section class="print-page split-page">
       <h1 class="sheet-title">${esc(model.title)}: Objective Info</h1>
       ${subtitleHtml(model)}
-      ${codeKeyHtml()}
       <h2 class="section-title">Objective Notes</h2>
       ${infoTableHtml(model, false)}
     </section>`;
-    const page2 = `<section class="print-page split-page">
+    const page2 = `<section class="print-page split-page grid-page">
       <h1 class="sheet-title">${esc(model.title.replace(/: Objective Info$/, ""))}</h1>
-      <div class="sheet-subtitle">${esc((model.subtitleParts.join("  |  ") || "Objective Tracker") + "  |  Main objectives first, then make-up cadets")}</div>
-      ${gridHtml(model.mainGrid, model.title.replace(/ Objective Tracker$/, "") + ": Objectives", "tone-blue")}
-      ${model.makeupGrid ? gridHtml(model.makeupGrid, "Make-Up Cadets", "tone-blue") : ""}
+      ${subtitleHtml(model)}
+      ${proficiencyBarHtml(model)}
+      ${gridHtml(model.grid, model.title.replace(/ Objective Tracker$/, "") + ": Objectives", "tone-blue")}
       ${legendHtml(model)}
     </section>`;
     return page1 + page2;
   }
 
   function renderSheetHtml(model) {
-    if (!model.mainObjectives.length && !model.makeupObjectives.length) {
+    if (model.allMet) {
+      return `<section class="print-page empty-page"><p>${esc(model.emptyMessage)}</p></section>`;
+    }
+    if (!(model.selectedObjectives || model.objectives || []).length) {
       return `<section class="print-page empty-page"><p>Select at least one objective to preview this sheet.</p></section>`;
     }
-    if (!model.cadets.length) {
+    if (!(model.selectedCadets || []).length) {
       return `<section class="print-page empty-page"><p>Add at least one cadet to preview this sheet.</p></section>`;
+    }
+    if (!model.objectives.length || !model.cadets.length) {
+      return `<section class="print-page empty-page"><p>${esc(model.emptyMessage || "All selected cadets have already met (or are N/A for) every selected objective — nothing to track.")}</p></section>`;
     }
     return model.layout === "compact" ? compactPage(model) : splitPages(model);
   }
@@ -181,6 +193,8 @@
     esc,
     infoRowHtml,
     infoTableHtml,
+    proficiencyBarHtml,
+    objectivesNeedKnowledge,
     renderSheetHtml,
     renderSheetsHtml,
     knowledgeMergedText: function (row) { return row.merged || ""; },
