@@ -160,7 +160,7 @@
   function buildGrid(cadets, objectives, showExamples) {
     const examples = [];
     if (showExamples) {
-      const order = ["BC", "BCL", "ICL", "SCL"];
+      const order = P.CLASS_ORDER.filter((cls) => cls === "ICL" || cls === "BCL" || cls === "BC" || cls === "SCL");
       for (const cls of order) {
         if (!cadetClassMatches(cadets, cls)) continue;
         examples.push({

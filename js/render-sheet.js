@@ -42,7 +42,9 @@
   }
 
   function infoTableHtml(model, compact) {
-    return `<table class="info-table ${compact ? "compact" : ""}">
+    const dense = (model.infoRows || []).length >= 7;
+    const classes = ["info-table", compact ? "compact" : "", dense ? "dense" : ""].filter(Boolean).join(" ");
+    return `<table class="${classes}">
       <thead>
         <tr>
           <th>Objective (what it is)</th>
@@ -57,22 +59,23 @@
     </table>`;
   }
 
-  function keyLineHtml() {
-    return `<p class="key-line"><strong>Key:</strong> P1 = can do most parts, needs help on hardest parts (partially proficient). P2 = can do all parts, needs only a spot check (competent). P3 = does it quickly and accurately, can teach others (highly proficient).</p>`;
+  function objectivesNeedKnowledge(objectives) {
+    return (objectives || []).some((objective) => {
+      const required = objective.required || {};
+      return ["BC", "BCL", "ICL", "SCL"].some((cls) => {
+        const level = P.normalizeLevel(required[cls] || "");
+        return level === "Ka" || level === "Kb";
+      });
+    });
   }
 
-  function codeKeyHtml() {
-    return `<h2 class="section-title">Objective Proficiency Code Key</h2>
-      <table class="code-key">
-        <tbody>
-          <tr><th>Ka</th><td>Recall basic facts from memory (Bloom's Remember).</td></tr>
-          <tr><th>Kb</th><td>Summarize basic facts from memory and draw conclusions about the subject (Bloom's Understand).</td></tr>
-          <tr><th>P1</th><td>Can do most parts of the task. Needs help only on the hardest parts (Partially Proficient: do/participate).</td></tr>
-          <tr><th>P2</th><td>Can do all parts of the task. Needs only a spot check of completed work (Competent: command, direct).</td></tr>
-          <tr><th>P3</th><td>Can do the complete task quickly and accurately. Can tell or show others how (Highly Proficient: coach/mentor, supervise, instruct).</td></tr>
-        </tbody>
-      </table>
-      <p class="key-note">Ka/Kb = knowledge levels; P1–P3 = performance levels. Achieving a performance level assumes the knowledge has been achieved.</p>`;
+  function proficiencyBarHtml(model) {
+    const performance = "P1: Partially Proficient (do/participate) · P2: Competent (command, direct) · P3: Highly Proficient (coach/mentor, supervise, instruct)";
+    const knowledge = objectivesNeedKnowledge(model.objectives);
+    const text = knowledge
+      ? "Ka: Remember · Kb: Understand · " + performance
+      : performance;
+    return `<p class="proficiency-bar${knowledge ? " knowledge" : ""}">${esc(text)}</p>`;
   }
 
   function cellClass(cell) {
@@ -132,8 +135,8 @@
     return `<section class="print-page compact-page">
       <h1 class="sheet-title">${esc(model.title)}</h1>
       ${subtitleHtml(model)}
+      ${proficiencyBarHtml(model)}
       ${infoTableHtml(model, true)}
-      ${keyLineHtml()}
       ${gridHtml(model.grid, "Objectives", "tone-gray")}
       ${legendHtml(model)}
     </section>`;
@@ -143,7 +146,6 @@
     const page1 = `<section class="print-page split-page">
       <h1 class="sheet-title">${esc(model.title)}: Objective Info</h1>
       ${subtitleHtml(model)}
-      ${codeKeyHtml()}
       <h2 class="section-title">Objective Notes</h2>
       ${infoTableHtml(model, false)}
     </section>`;
@@ -180,6 +182,8 @@
     esc,
     infoRowHtml,
     infoTableHtml,
+    proficiencyBarHtml,
+    objectivesNeedKnowledge,
     renderSheetHtml,
     renderSheetsHtml,
     knowledgeMergedText: function (row) { return row.merged || ""; },

@@ -27,21 +27,20 @@
   font-size: 13pt;
 }
 
-.info-table, .cadet-grid, .code-key {
+.info-table, .cadet-grid {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
 .info-table th, .info-table td,
-.cadet-grid th, .cadet-grid td,
-.code-key th, .code-key td {
+.cadet-grid th, .cadet-grid td {
   border: 1px solid #000;
   padding: 3px 4px;
   vertical-align: top;
 }
 
-.info-table th, .code-key th {
+.info-table th {
   background: #d9d9d9;
   text-align: center;
   font-weight: 700;
@@ -50,15 +49,32 @@
 .info-table th:first-child, .info-table td.what { width: 34%; text-align: left; }
 .info-table td { font-size: 8.4pt; }
 .info-table.compact td { font-size: 8.6pt; }
+.info-table.dense th, .info-table.dense td {
+  padding: 1px 3px;
+  line-height: 1.15;
+}
+.info-table.dense td { font-size: 8.2pt; }
+.info-table.dense .obj-desc { margin-top: 1px; }
 .obj-id { font-weight: 700; }
 .obj-desc { font-style: italic; margin-top: 2px; }
 
-.key-line, .key-note, .legend {
+.proficiency-bar, .legend {
   font-size: 8.5pt;
   margin: 6px 0 8px;
 }
 
-.code-key th { width: 48px; }
+.proficiency-bar {
+  text-align: center;
+  margin: 0 0 8px;
+  font-size: 8.5pt;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.proficiency-bar.knowledge {
+  font-size: 7.4pt;
+  letter-spacing: -0.01em;
+}
 
 .cadet-grid { margin-top: 8px; table-layout: auto; }
 .cadet-grid th, .cadet-grid td {

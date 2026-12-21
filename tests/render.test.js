@@ -54,6 +54,8 @@ describe("objective info-table rendering", () => {
     const html = renderSheetHtml(model);
     assert.match(html, /Alpha Group 2 Objective Tracker/);
     assert.match(html, /Spring 2027 Objective Tracker/);
+    assert.match(html, /P1: Partially Proficient \(do\/participate\) · P2: Competent \(command, direct\) · P3: Highly Proficient \(coach\/mentor, supervise, instruct\)/);
+    assert.doesNotMatch(html, /Ka: Remember · Kb: Understand/);
     assert.match(html, /Group Discussion/);
     assert.equal((html.match(/<table class="cadet-grid/g) || []).length, 1);
     assert.doesNotMatch(html, /Make Up Objectives/);
@@ -91,8 +93,43 @@ describe("objective info-table rendering", () => {
     assert.doesNotMatch(html, /Make-Up Cadets/);
     assert.doesNotMatch(html, /Main objectives first, then make-up cadets/);
     assert.match(html, /Spring 2027 Objective Tracker/);
+    assert.doesNotMatch(html, /Objective Proficiency Code Key/);
+    assert.doesNotMatch(html, /Bloom's Remember/);
+    assert.match(html, /Objective Notes/);
     assert.doesNotMatch(html, /LOC 1\.1/);
     assert.doesNotMatch(html, /WF 4\.3/);
     assert.doesNotMatch(html, /SMO 5\.1/);
+  });
+
+  it("prepends Ka/Kb on the compact proficiency bar when an active objective needs them", () => {
+    const cadets = tracker.cadets.filter((cadet) => cadet.name === "Cadet, Whiskey W.");
+    const model = buildSheetModel(tracker, {
+      title: "Delta Flight Objective Tracker",
+      layout: "compact",
+      showExamples: true,
+      cadets,
+      objectiveIds: ["2.4.2", "3.2.2"],
+    });
+    const html = renderSheetHtml(model);
+    assert.match(html, /Ka: Remember · Kb: Understand · P1: Partially Proficient \(do\/participate\)/);
+  });
+
+  it("uses dense Objective Info styling for 7 or more active objectives", () => {
+    const cadets = tracker.cadets.filter((cadet) => ["Cadet, Whiskey W.", "Cadet, Zulu Z."].includes(cadet.name));
+    const objectiveIds = ["2.4.2", "3.2.2", "2.6.1.1", "2.6.1.2", "2.6.1.3", "2.6.1.4", "2.6.1.5", "2.6.1.6", "2.6.1.7", "2.6.1.8", "2.6.1.9"];
+    const model = buildSheetModel(tracker, {
+      title: "Delta Flight Objective Tracker",
+      layout: "split",
+      showExamples: true,
+      cadets,
+      objectiveIds,
+    });
+    assert.equal(model.objectives.length, 11);
+    const html = renderSheetHtml(model);
+    assert.match(html, /class="info-table dense"/);
+    assert.equal((html.match(/class="print-page split-page"/g) || []).length, 2);
+    assert.doesNotMatch(html, /Objective Proficiency Code Key/);
+    assert.equal((html.match(/<tr>/g) || []).filter((row) => row).length > 0, true);
+    assert.equal(model.infoRows.length, 11);
   });
 });

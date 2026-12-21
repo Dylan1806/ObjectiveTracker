@@ -31,7 +31,7 @@ describe("unified objective list and print filtering", () => {
 
     const html = renderSheetHtml(model);
     assert.equal((html.match(/<table class="cadet-grid/g) || []).length, 1);
-    assert.equal((html.match(/<table class="info-table/g) || []).length, 1);
+    assert.match(html, /<table class="info-table compact"/);
     assert.doesNotMatch(html, /Make Up Objectives/);
     assert.doesNotMatch(html, /Make-Up Cadets/);
     assert.match(html, /<th>3\.2\.2<\/th>/);
@@ -141,5 +141,25 @@ describe("unified objective list and print filtering", () => {
     assert.match(html, /All selected cadets have already met \(or are N\/A for\) every selected objective — nothing to track\./);
     assert.doesNotMatch(html, /<table class="cadet-grid/);
     assert.doesNotMatch(html, /<table class="info-table/);
+  });
+
+  it("orders [Example] rows to match cadet CLASS_ORDER", () => {
+    const cadets = [
+      cadetByName(tracker, "Cadet, Lima L."),
+      cadetByName(tracker, "Cadet, Juliet J."),
+    ];
+    const model = buildSheetModel(tracker, {
+      title: "Alpha Group 2 Objective Tracker",
+      layout: "compact",
+      showExamples: true,
+      cadets,
+      objectiveIds: ["3.2.2", "4.3"],
+    });
+    assert.deepEqual(model.grid.examples.map((row) => row.className), ["ICL", "BCL"]);
+    assert.deepEqual(model.cadets.map((cadet) => cadet.className), ["ICL", "BCL"]);
+
+    const html = renderSheetHtml(model);
+    const exampleOrder = html.match(/ICL<\/td>\s*<td class="name">\[Example\][\s\S]*BCL<\/td>\s*<td class="name">\[Example\]/);
+    assert.ok(exampleOrder, "ICL example row should print before BCL");
   });
 });
