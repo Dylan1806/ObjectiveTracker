@@ -273,18 +273,31 @@
       return;
     }
     const query = els.objectiveSearch.value.trim().toLowerCase();
-    els.objectivePicker.innerHTML = state.tracker.objectives
-      .filter((objective) => {
-        const hay = [objective.id, objective.shortDescription, objective.description, objective.ploAbbr, objective.ploLabel].join(" ").toLowerCase();
-        return !query || hay.includes(query);
-      })
-      .map((objective) => `<div class="pick-item">
-        <span>${OT.esc(OT.displayId(objective))} · ${OT.esc(objective.shortDescription || "")}${objective.isRollup ? '<span class="badge">Σ</span>' : ""} · ${OT.esc(objective.ploAbbr || "")}</span>
+    const filtered = state.tracker.objectives.filter((objective) => {
+      const hay = [objective.id, objective.shortDescription, objective.description, objective.ploAbbr, objective.ploLabel].join(" ").toLowerCase();
+      return !query || hay.includes(query);
+    });
+    if (!filtered.length) {
+      els.objectivePicker.innerHTML = "<div>No matching objectives.</div>";
+      return;
+    }
+    let lastPlo = null;
+    const parts = [];
+    for (const objective of filtered) {
+      const ploKey = objective.ploLabel || objective.ploAbbr || "";
+      if (ploKey && ploKey !== lastPlo) {
+        parts.push(`<div class="plo-group">${OT.esc(objective.ploLabel || objective.ploAbbr)}</div>`);
+        lastPlo = ploKey;
+      }
+      parts.push(`<div class="pick-item">
+        <span>${OT.esc(OT.displayId(objective))} · ${OT.esc(objective.shortDescription || "")}${objective.isRollup ? '<span class="badge">Σ</span>' : ""}</span>
         <span>
           <button type="button" class="btn small" data-add-main="${OT.esc(objective.id)}">Main</button>
           <button type="button" class="btn small" data-add-makeup="${OT.esc(objective.id)}">Make-Up</button>
         </span>
-      </div>`).join("");
+      </div>`);
+    }
+    els.objectivePicker.innerHTML = parts.join("");
   }
 
   function renderSelectedObjectives() {

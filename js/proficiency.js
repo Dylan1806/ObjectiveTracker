@@ -101,16 +101,8 @@
   }
 
   function displayId(objective) {
-    const id = String(objective.id || "").trim();
-    const abbr = String(objective.ploAbbr || "").trim();
-    if (!id) return abbr;
-    if (!abbr) return id;
-    const upper = id.toUpperCase();
-    if (upper.startsWith(abbr.toUpperCase() + " ") || upper.startsWith(abbr.toUpperCase())) {
-      return id;
-    }
-    if (/^[A-Z]{2,3}\s/.test(id)) return id;
-    return abbr + " " + id;
+    if (!objective) return "";
+    return String(objective.id || "").trim();
   }
 
   return {
