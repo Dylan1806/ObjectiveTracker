@@ -142,6 +142,30 @@ describe("objective info-table rendering", () => {
     assert.match(html, /Ka: Remember · Kb: Understand · P1: Partially Proficient \(do\/participate\)/);
   });
 
+  it("marks the last cadet of each AS class with class-group-end before the next class", () => {
+    const names = ["Cadet, Juliet J.", "Cadet, Lima L.", "Cadet, November N.", "Cadet, Romeo R.", "Cadet, Tango T."];
+    const cadets = names.map((name) => tracker.cadets.find((cadet) => cadet.name === name));
+    const model = buildSheetModel(tracker, {
+      title: "Alpha Group 2 Objective Tracker",
+      layout: "compact",
+      showExamples: false,
+      cadets,
+      objectiveIds: ["3.2.2", "4.3"],
+      sortMode: "class",
+    });
+    assert.deepEqual(model.cadets.map((cadet) => cadet.className), ["ICL", "BCL", "BCL", "BC", "BC"]);
+    const html = renderSheetHtml(model);
+    const cadetRowTags = [...html.matchAll(/<tr class="([^"]*)">\s*<td>(ICL|BCL|BC)<\/td>\s*<td class="name">(Cadet,[^<]+)<\/td>/g)]
+      .map((match) => ({ classes: match[1], className: match[2], name: match[3] }));
+    assert.equal(cadetRowTags.length, 5);
+    assert.equal(cadetRowTags[0].classes.includes("class-group-end"), true);
+    assert.equal(cadetRowTags[1].classes.includes("class-group-end"), false);
+    assert.equal(cadetRowTags[2].classes.includes("class-group-end"), true);
+    assert.equal(cadetRowTags[3].classes.includes("class-group-end"), false);
+    assert.equal(cadetRowTags[4].classes.includes("class-group-end"), false);
+    assert.equal((html.match(/class-group-end/g) || []).length, 2);
+  });
+
   it("uses dense Objective Info styling for 7 or more active objectives", () => {
     const cadets = tracker.cadets.filter((cadet) => ["Cadet, Whiskey W.", "Cadet, Zulu Z."].includes(cadet.name));
     const objectiveIds = ["2.4.2", "3.2.2", "2.6.1.1", "2.6.1.2", "2.6.1.3", "2.6.1.4", "2.6.1.5", "2.6.1.6", "2.6.1.7", "2.6.1.8", "2.6.1.9"];

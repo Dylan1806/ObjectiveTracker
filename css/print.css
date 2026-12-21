@@ -132,6 +132,12 @@
 .cadet-grid .example-row td { background: #d9d9d9; font-weight: 700; }
 .cadet-grid td.box.gray { background: #d9d9d9; }
 .cadet-grid td.box.open { background: #fff; }
+.cadet-grid tr.class-group-end td {
+  border-bottom: 2.5px solid #000 !important;
+}
+.cadet-grid tr.class-group-start td {
+  border-top: 2.5px solid #000 !important;
+}
 .cadet-grid .unmatched-row td.name { font-style: italic; }
 
 .empty-page {
@@ -175,5 +181,13 @@
   * {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .cadet-grid tr.class-group-end td {
+    border-bottom: 2.5px solid #000 !important;
+  }
+
+  .cadet-grid tr.class-group-start td {
+    border-top: 2.5px solid #000 !important;
   }
 }

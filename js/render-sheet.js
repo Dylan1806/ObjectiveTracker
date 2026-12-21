@@ -94,11 +94,19 @@
       <td class="name">${esc(row.name)}</td>
       ${row.cells.map((cell) => `<td class="${cellClass(cell)}">${esc(cell.text)}</td>`).join("")}
     </tr>`).join("");
-    const cadetRows = grid.rows.map((row) => `<tr class="${row.unmatched ? "unmatched-row" : ""}">
+    const cadetRows = grid.rows.map((row, idx) => {
+      const prev = grid.rows[idx - 1];
+      const next = grid.rows[idx + 1];
+      const classes = [];
+      if (row.unmatched) classes.push("unmatched-row");
+      if (prev && prev.className !== row.className) classes.push("class-group-start");
+      if (next && next.className !== row.className) classes.push("class-group-end");
+      return `<tr class="${classes.join(" ")}">
       <td>${esc(row.className)}</td>
       <td class="name">${esc(row.name)}${row.unmatched ? " †" : ""}</td>
       ${row.cells.map((cell) => `<td class="${cellClass(cell)}">${esc(cell.text)}</td>`).join("")}
-    </tr>`).join("");
+    </tr>`;
+    }).join("");
 
     return `<table class="cadet-grid ${headerTone || ""}">
       <thead>
