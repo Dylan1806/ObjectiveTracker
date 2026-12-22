@@ -592,6 +592,9 @@
     }
   }
 
+  // Hook: lets js/digital-export.js read the sheets built on this page.
+  window.OTApp = { state, syncSheetFromForm };
+
   applySharePointUrl();
   bind();
   initFileAccessUi();
