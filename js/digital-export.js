@@ -49,6 +49,26 @@
     return normalizeTarget(raw);
   }
 
+  // Exact text of one "Objective Proficiencies" tab row, copied verbatim (no trimming,
+  // no fallbacks to the short label or general meanings). Empty cells stay "".
+  function exactCell(v) { return typeof v === "string" ? v : (v == null ? "" : String(v)); }
+  function proficiencyTabRow(tracker, o) {
+    const rows = (tracker && tracker.proficiencyRows) || [];
+    const row = rows.find((r) => String(r.id) === String(o.id));
+    if (!row) return null;
+    return {
+      number: exactCell(row.id),
+      description: exactCell(row.description),
+      ka: exactCell(row.ka),
+      kb: exactCell(row.kb),
+      p1: exactCell(row.p1),
+      p2: exactCell(row.p2),
+      p3: exactCell(row.p3),
+      requiredLevel: exactCell(row.requiredLevel),
+      achievement: exactCell(row.achievement),
+    };
+  }
+
   // One exported sheet = exactly the grid the builder prints (hidden objectives and
   // omitted cadets already removed by buildSheetModel).
   function exportSheet(tracker, sheet, trainer) {
@@ -73,6 +93,8 @@
         P3: o.p3 || "",
       },
       achievement: o.achievement || "",
+      // Verbatim "Objective Proficiencies" row for the trainer page's objective header detail.
+      proficiencyTab: proficiencyTabRow(tracker, o),
     }));
     const cadets = model.grid.rows.map((row, i) => {
       const cadet = model.cadets[i];
