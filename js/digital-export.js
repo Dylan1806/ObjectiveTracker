@@ -188,11 +188,7 @@
       <p style="margin:.2em 0 .8em">Publish once so every trainer iPad opening the <b>Digital Objective Sheet</b> loads this week's sheets automatically. You can also download a backup <b>.json</b> file.</p>
       <label style="display:block;margin-bottom:.6em">Week label <input id="dpWeek" type="text" placeholder="e.g. Week 3 · Tue LLAB" style="width:60%"></label>
       <table id="dpTable" style="width:100%;border-collapse:collapse;font-size:.95em"></table>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e3e7ee;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <label style="font-size:.92em">A5 Admin Code <input id="dpCode" type="password" placeholder="Entered once, saved in this browser" style="width:230px"></label>
-        <button type="button" class="btn" id="dpForgetCode" style="font-size:.82em;padding:4px 8px">Forget code</button>
-      </div>
-      <p style="font-size:.82em;color:#4b5870;margin:.35em 0 .5em">The code stays only in your browser's local storage. Publishing writes <code>Current_Week_Packet.json</code> to Drive so trainer iPads load it automatically.</p>
+      <p style="font-size:.82em;color:#4b5870;margin:.35em 0 .5em">Publishing writes <code>Current_Week_Packet.json</code> to Drive so trainer iPads load it automatically. No admin code is required.</p>
       <p id="dpMsg" style="color:#a33;min-height:1.3em;margin:.4em 0"></p>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn" id="dpCancel">Cancel</button>
@@ -203,11 +199,6 @@
     dialog.querySelector("#dpCancel").onclick = () => dialog.close();
     dialog.querySelector("#dpSave").onclick = save;
     dialog.querySelector("#dpPublish").onclick = publish;
-    dialog.querySelector("#dpForgetCode").onclick = () => {
-      saveCode("");
-      dialog.querySelector("#dpCode").value = "";
-      setMsg("Saved code cleared from this browser.", false);
-    };
     return dialog;
   }
 
@@ -243,7 +234,6 @@
       </tr>`;
     }).join("");
     d.querySelector("#dpTable").innerHTML = `<tr><th style="text-align:left;padding:4px 6px">Sheet tab</th><th style="text-align:left;padding:4px 6px">Printed grid</th><th style="text-align:left;padding:4px 6px">Trainer who gets this sheet</th></tr>` + rows;
-    d.querySelector("#dpCode").value = loadSavedCode();
     setMsg("", false);
     d.showModal();
   }
@@ -258,14 +248,11 @@
   async function publish() {
     const data = collectInputs();
     if (!data) return;
-    const code = dialog.querySelector("#dpCode").value.trim();
-    if (!code) { setMsg("Enter your A5 Admin Code to publish.", true); return; }
     const btn = dialog.querySelector("#dpPublish");
     btn.disabled = true;
     setMsg("Publishing week packet…", false);
     try {
-      const receipt = await publishPacketToDrive(data.packet, code);
-      saveCode(code);
+      const receipt = await publishPacketToDrive(data.packet, "");
       setMsg(`✓ Published "${data.week || "Current week"}" (${receipt.sheets || data.packet.sheets.length} trainer sheet(s)). Trainer iPads will load it automatically.`, false);
     } catch (err) {
       setMsg("Could not publish: " + (err.message || err), true);
